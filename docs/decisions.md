@@ -40,6 +40,19 @@ the function does not depend on any file format, so a test, a command-line tool 
 - **Why a skeleton test first:** it fixes the signature before the code exists.
   The test is skipped until the selection is implemented.
 - **Status:** accepted.
+
+## 5. Cached pulsar catalogue subset
+
+- **Decision:** the planner reads pulsar data from `data/pulsars.csv`, a subset of PSRCAT built by `scripts/fetch_catalogue.py` and committed to the repository. `data/pulsars.meta.json` records the query date, catalogue and psrqpy versions, and how many pulsars were kept and excluded.
+- **Columns:** JNAME, RAJD, DECJD, P0, DM, S1400, W50. The position is needed for visibility; P0, W50 and S1400 for the integration time estimate; DM for dispersion.
+- **Exclusion rule:** a pulsar with any missing value in these columns is left out (catalogue 2.9.0: 2265 kept, 2238 excluded).
+- **Units:** values are stored in SI units (see `assumptions.md`), converted once by the fetch script, so the planner never converts units.
+- **Why:** the ship runs offline, so the planner cannot query PSRCAT itself. A committed file also makes results reproducible: the metadata ties each result to a catalogue version.
+- **Why CSV:** one flat table, readable by any tool, and line-by-line diffs in git show what changed between catalogue versions (decision 1).
+- **Catalogue updates:** the fetch script uses psrqpy's cached copy and does not check for newer versions.
+- **Alternatives considered:** querying PSRCAT at run time (needs a network connection); JSON (larger, harder to diff for a table); keeping PSRCAT units (the planner would convert on every use).
+- **Status:** accepted.
+
 ## Open questions
  
 Items to settle with the coach. Move each one into a numbered entry above once it is decided.
@@ -49,4 +62,6 @@ Items to settle with the coach. Move each one into a numbered entry above once i
   the shortest total integration time)
 - Minimum elevation angle for a visible pulsar
 - Which receiver assumptions to use as the reference
+- Should pulsars with zero S1400 or W50 be excluded?
+- Add a try catch block to check and update the catalogue when there is network connection
  

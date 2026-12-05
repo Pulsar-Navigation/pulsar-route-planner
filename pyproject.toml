@@ -47,6 +47,7 @@ addopts = "-ra"
 
 [tool.mypy]
 python_version = "3.11"
+files = ["src"]
 mypy_path = "src"
 warn_unused_ignores = true
 warn_redundant_casts = true

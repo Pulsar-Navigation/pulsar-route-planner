@@ -1,0 +1,16 @@
+{
+  "query_date": "2026-12-04T11:14:13+00:00",
+  "catalogue_version": "2.9.0",
+  "psrqpy_version": "1.3.3",
+  "units": {
+    "RAJD": "rad",
+    "DECJD": "rad",
+    "P0": "s",
+    "DM": "m-2",
+    "S1400": "W m-2 Hz-1",
+    "W50": "s"
+  },
+  "pulsars_kept": 2265,
+  "pulsars_excluded": 2238,
+  "exclusion_rule": "any missing value in the stored columns"
+}
