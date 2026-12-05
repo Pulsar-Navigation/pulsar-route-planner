@@ -1,10 +1,11 @@
 import math
+from pathlib import Path
 
 import pytest
 from astropy import units as units
 from astropy.table import Table
 
-from planner.pulsars import UNITS, build_subset
+from planner.pulsars import UNITS, build_subset, load_pulsars
 
 
 def make_table(missing=None):
@@ -59,3 +60,48 @@ def test_input_table_unchanged():
     build_subset(table)
     assert table["RAJD"].unit == units.deg
     assert table["RAJD"][0] == 180.0
+
+
+FIXTURE = Path(__file__).parent / "fixtures" / "pulsars_small.csv"
+
+
+def test_load_pulsars_reads_all_rows() -> None:
+    rows = load_pulsars(FIXTURE)
+    assert len(rows) == 2
+    assert rows[0]["JNAME"] == "J0001+0001"
+    assert rows[1]["P0"] == 2.0
+
+
+def test_load_pulsars_values_are_floats() -> None:
+    for row in load_pulsars(FIXTURE):
+        for key in UNITS:
+            assert type(row[key]) is float
+
+
+def test_load_pulsars_missing_column(tmp_path: Path) -> None:
+    lines = FIXTURE.read_text().splitlines()
+    broken = tmp_path / "broken.csv"
+    broken.write_text("\n".join(line.rsplit(",", 1)[0] for line in lines) + "\n")
+    with pytest.raises(ValueError, match="W50"):
+        load_pulsars(broken)
+
+
+def test_load_pulsars_missing_value(tmp_path: Path) -> None:
+    text = FIXTURE.read_text().replace("0.02\n", "nan\n")
+    broken = tmp_path / "broken.csv"
+    broken.write_text(text)
+    with pytest.raises(ValueError, match="J0001\\+0001"):
+        load_pulsars(broken)
+
+
+REAL_ROWS = Path(__file__).parent / "fixtures" / "psrqpy_rows.ecsv"
+
+
+def test_build_subset_real_rows() -> None:
+    table = Table.read(REAL_ROWS)
+    rows, excluded = build_subset(table)
+    assert excluded == 5
+    assert [row["JNAME"] for row in rows] == ["J0014+4746", "J0021-0909", "J0023+0923"]
+    for row in rows:
+        for key in UNITS:
+            assert row[key] is not None

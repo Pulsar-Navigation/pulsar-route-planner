@@ -79,6 +79,7 @@ pulsar-route-planner/
 ├── LICENSE
 ├── src/planner/
 │   ├── __init__.py
+│   ├── pulsars.py 
 │   ├── voyage.py
 │   ├── visibility.py
 │   ├── scoring.py
@@ -88,6 +89,8 @@ pulsar-route-planner/
 │   ├── io.py               # reading configs, writing JSON/CSV
 │   └── plotting.py
 ├── tests/
+│   ├── fixtures/ 
+│   ├── test_pulsars.py 
 │   ├── test_voyage.py
 │   ├── test_visibility.py
 │   ├── test_scoring.py
@@ -96,7 +99,10 @@ pulsar-route-planner/
 │   └── test_scheduler.py
 ├── examples/               # sample voyage configs
 ├── scripts/                # fetch_catalogue.py and other helpers
+│   └── fetch_catalogue.py
 ├── data/                   # cached PSRCAT subset (data/scratch/ ignored)
+│   ├── pulsars.csv  
+│   └── pulsars.meta.json 
 ├── docs/                   # assumptions.md, decisions.md, rfcs
 ├── outputs/                # generated, ignored
 └── .github/
@@ -220,11 +226,11 @@ The planner has no database server. Its only data source is the **ATNF Pulsar Ca
  
 ### How the data is handled *(planned)*
  
-- **Cached subset.** The planner runs offline from a subset stored in `data/` (CSV or JSON), so results are reproducible and need no network access.
-- **Refresh script.** A separate script rebuilds the subset from PSRCAT via `psrqpy` *(planned)*. It also records the query date and catalogue version next to the data, so a result can be traced to the catalogue it used.
-- **Incomplete entries.** Pulsars with missing flux density or W50 are excluded, and the number excluded is reported.
+- **Cached subset.** The planner runs offline from a subset stored in `data/` (CSV), so results are reproducible and need no network access.
+- **Refresh script.** A separate script rebuilds the subset from PSRCAT via `psrqpy`. It also records the query date and catalogue version next to the data, so a result can be traced to the catalogue it used.
+- **Incomplete entries.** Pulsars missing any values are excluded, and the number excluded is reported.
 - **Flux scaling.** Catalogue flux densities are measured at specific frequencies (such as 400 MHz or 1400 MHz), not at the ship receiver's band. How they are scaled, for example with a spectral index where available, is documented in `docs/assumptions.md`.
-- **Selection.** The subset keeps only pulsars that could plausibly be useful (bright enough, sharp enough). The cut-offs are documented in `docs/assumptions.md`.
+- **Selection.** The subset keeps only pulsars that could plausibly be useful (bright enough, sharp enough). The cut-offs are documented in `docs/assumptions.md`*(planned)*.
 
 - **Scratch data.** Larger downloads go in `data/scratch/`, which is ignored by Git.
 
