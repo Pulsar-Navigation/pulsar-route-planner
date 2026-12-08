@@ -1,4 +1,4 @@
-# Decisions
+c# Decisions
  
 A short log of design choices and why they were made. Add a new entry when a choice affects how the code is structured or how results are interpreted.
 Parameter values (antenna area, bandwidth, minimum elevation and so on) belong in `assumptions.md`.
@@ -52,6 +52,19 @@ the function does not depend on any file format, so a test, a command-line tool 
 - **Catalogue updates:** the fetch script uses psrqpy's cached copy and does not check for newer versions.
 - **Alternatives considered:** querying PSRCAT at run time (needs a network connection); JSON (larger, harder to diff for a table); keeping PSRCAT units (the planner would convert on every use).
 - **Status:** accepted.
+
+## 6. Visibility of pulsars at one place and time
+
+- **Decision:** `visible_pulsars(pulsars, lat_deg, lon_deg, time_utc, min_elevation_deg)` in `planner/visibility.py` converts the catalogue positions of all pulsars to altitude and azimuth with astropy and returns the pulsars above the minimum elevation. It is the first step of `select_four_pulsars`; its output is the input of the GDOP and integration-time steps.
+- **Inputs:** the rows from `load_pulsars`, latitude (-90 to 90) and longitude (-180 to 180) in degrees, a timezone-aware datetime, and the minimum elevation in degrees. A naive datetime or an out-of-range latitude or longitude raises `ValueError`.
+- **Return value:** a list with one dict per visible pulsar, `{"name", "alt_deg", "az_deg"}`, in the same order as the input. Pulsars at or below the minimum elevation are left out.
+- **Conventions:** altitude is the angle above the horizon (90° is the zenith). Azimuth is measured from north through east, in [0°, 360°) (0° is north, 90° is east).
+- **Why one astropy call for all pulsars:** one vectorised transform is much faster than one per pulsar, which matters once the route loop calls this at every time step.
+- **Why bundled IERS data:** the planner and its tests must run offline (decision 5). Automatic downloads are turned off with `iers.conf.set_temp` only around the transform, rather than globally with `iers.conf.auto_download = False`, so the function does not change astropy's behaviour for other code.
+- **Why dicts:** they match the rows returned by `load_pulsars`, so no new type is needed.
+- **Checked against:** PyEphem 4.2.1 (XEphem engine, independent of astropy) for five pulsars at Rotterdam, 2026-12-01 12:00 UTC. The two agree within 0.001°; the tests use a tolerance of 0.01°.
+- **Alternatives considered:** a loop with one astropy call per pulsar (slow); returning all pulsars with a visible flag (every caller would filter again).
+- **Status:** accepted. The minimum elevation value is a placeholder (see `assumptions.md`).
 
 ## Open questions
  
