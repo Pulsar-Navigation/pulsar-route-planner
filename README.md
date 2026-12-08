@@ -79,14 +79,15 @@ pulsar-route-planner/
 ├── LICENSE
 ├── src/planner/
 │   ├── __init__.py
-│   ├── pulsars.py 
+│   ├── pulsars.py          # load_pulsars, build_subset
+│   ├── visibility.py       # visible_pulsars
 │   ├── voyage.py
 │   ├── visibility.py
 │   ├── scoring.py
 │   ├── geometry.py
-│   ├── selection.py        # select_four_pulsars, select_best_set 
+│   ├── selection.py        
 │   ├── scheduler.py
-│   ├── io.py               # reading configs, writing JSON/CSV
+│   ├── io.py               
 │   └── plotting.py
 ├── tests/
 │   ├── fixtures/ 
@@ -195,7 +196,7 @@ The tests cover the core maths: great-circle distance and position (against a kn
 Formatting and linting use Ruff, configured in `pyproject.toml` (line length 100; rules `E`, `F`, `I`, `B`, `UP`). Run the full local check before every commit:
 
 ```shell
-ruff check . && ruff format --check . && pytest
+ruff format . && ruff check . && mypy && pytest
 ```
 
 To fix issues automatically:
